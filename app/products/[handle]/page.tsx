@@ -1,14 +1,3 @@
-// app/products/[handle]/page.tsx
-//
-// Individual product page. The most important page for conversion.
-//
-// Layout: two-column on desktop
-//   Left (60%):  ProductGallery — image viewer
-//   Right (40%): ProductInfo    — title, price, variants, add to cart
-//
-// The right column is sticky — it stays in view as you scroll through
-// multiple product images on the left. Standard luxury ecommerce pattern.
-
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getProduct, getProducts } from '@/lib/shopify'
@@ -18,8 +7,6 @@ import ProductCard from '@/components/product/ProductCard'
 
 export const revalidate = 30
 
-// Pre-build the 24 most recently updated product pages at deploy time.
-// Everything else builds on first request via ISR.
 export async function generateStaticParams() {
   const products = await getProducts({ first: 24 })
   return products.map((p) => ({ handle: p.handle }))
@@ -57,32 +44,36 @@ export default async function ProductPage({
 
   if (!product) notFound()
 
-  // Related products — same tag as first tag on this product, or just recent
   const relatedProducts = await getProducts({ first: 4 })
 
   return (
-    <main className="pt-[var(--header-height)]">
-
-      {/* ── PRODUCT SECTION ────────────────────────────────────── */}
-      <section className={[
-        'px-6 md:px-10 lg:px-16',
-        'py-10 md:py-16',
-        'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1fr_420px] xl:grid-cols-[1fr_480px]',
-        'gap-8 md:gap-12 lg:gap-16',
-        'max-w-[1600px] mx-auto',
-      ].join(' ')}>
-
-        {/* Gallery — left column */}
-        <ProductGallery
-          images={product.images.nodes}
-          title={product.title}
-        />
-
-        {/* Info — right column, sticky on desktop */}
-        <div className="md:sticky md:top-[calc(var(--header-height)+2rem)] md:self-start">
-          <ProductInfo product={product} />
+    <>
+      {/* ── PRODUCT SPLIT ──────────────────────────────────────────
+       *  Desktop: left column scrolls through stacked images;
+       *           right panel is sticky — stays in view the whole time.
+       *  Mobile:  stacked — images first, info below.
+       * ─────────────────────────────────────────────────────────── */}
+      <section
+        className="flex flex-col lg:flex-row"
+        style={{ marginTop: 'var(--header-height)' }}
+      >
+        {/* LEFT — scrollable image stack on grey */}
+        <div className="flex-1 bg-[#EBEBEB]">
+          <ProductGallery images={product.images.nodes} title={product.title} />
         </div>
 
+        {/* RIGHT — sticky info panel */}
+        <div className="lg:w-[440px] lg:shrink-0 border-t border-stone-200 lg:border-t-0 lg:border-l">
+          <div
+            className="lg:sticky lg:overflow-y-auto bg-[#F3F3F3]"
+            style={{
+              top:    'var(--header-height)',
+              height: 'calc(100vh - var(--header-height))',
+            }}
+          >
+            <ProductInfo product={product} />
+          </div>
+        </div>
       </section>
 
       {/* ── RELATED PRODUCTS ───────────────────────────────────── */}
@@ -106,7 +97,6 @@ export default async function ProductPage({
           </div>
         </section>
       )}
-
-    </main>
+    </>
   )
 }

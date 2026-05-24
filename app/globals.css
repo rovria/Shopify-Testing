@@ -47,6 +47,35 @@
   /* Single accent — warm muted gold, used sparingly */
   --color-accent: #C9A96E;
 
+  /* ── BASE MATERIALS SYSTEM ─────────────────────────────────────
+   * Semantic color tokens from the Base Materials design spec.
+   * Usage: bg-bm-bg-primary, text-bm-text-secondary, etc.
+   */
+
+  /* Backgrounds */
+  --color-bm-bg-primary:   #DDE0DF;
+  --color-bm-bg-secondary: #E7E9E8;
+  --color-bm-bg-tertiary:  #F3F4F3;
+
+  /* Text */
+  --color-bm-text-primary:   #111111;
+  --color-bm-text-secondary: #4A4A4A;
+  --color-bm-text-muted:     #7A7A7A;
+  --color-bm-text-disabled:  #A8A8A8;
+  --color-bm-text-technical: #5C6C7F;
+  --color-bm-text-muted-2:   #6B665D;
+
+  /* Semantic */
+  --color-bm-success: #5E6F63;
+  --color-bm-error:   #7A5C5C;
+  --color-bm-warning: #8A7A5A;
+
+  /* Buttons */
+  --color-bm-btn-primary:    #1E1E1E;
+  --color-bm-btn-primary-fg: #F5F5F5;
+  --color-bm-btn-hover:      #2B2B2B;
+  --color-bm-btn-border:     #BFC3C2;
+
   /* ── FONTS ─────────────────────────────────────────────────────
    * Prefix: --font-*
    * Usage:  font-sans, font-serif
