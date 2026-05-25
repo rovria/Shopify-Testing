@@ -1,8 +1,7 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getProduct, getProducts } from '@/lib/shopify'
-import ProductGallery from '@/components/product/ProductGallery'
-import ProductInfo from '@/components/product/ProductInfo'
+import ProductPageLayout from '@/components/product/ProductPageLayout'
 import ProductCard from '@/components/product/ProductCard'
 
 export const revalidate = 30
@@ -48,33 +47,7 @@ export default async function ProductPage({
 
   return (
     <>
-      {/* ── PRODUCT SPLIT ──────────────────────────────────────────
-       *  Desktop: left column scrolls through stacked images;
-       *           right panel is sticky — stays in view the whole time.
-       *  Mobile:  stacked — images first, info below.
-       * ─────────────────────────────────────────────────────────── */}
-      <section
-        className="flex flex-col lg:flex-row"
-        style={{ marginTop: 'var(--header-height)' }}
-      >
-        {/* LEFT — scrollable image stack on grey */}
-        <div className="flex-1 bg-[#EBEBEB]">
-          <ProductGallery images={product.images.nodes} title={product.title} />
-        </div>
-
-        {/* RIGHT — sticky info panel */}
-        <div className="lg:w-[440px] lg:shrink-0 border-t border-stone-200 lg:border-t-0 lg:border-l">
-          <div
-            className="lg:sticky lg:overflow-y-auto bg-[#F3F3F3]"
-            style={{
-              top:    'var(--header-height)',
-              height: 'calc(100vh - var(--header-height))',
-            }}
-          >
-            <ProductInfo product={product} />
-          </div>
-        </div>
-      </section>
+      <ProductPageLayout product={product} />
 
       {/* ── RELATED PRODUCTS ───────────────────────────────────── */}
       {relatedProducts.length > 0 && (

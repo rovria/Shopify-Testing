@@ -73,7 +73,6 @@ export default function ProductInfo({ product }: ProductInfoProps) {
     imageAlt:     product.featuredImage?.altText ?? null,
   }
 
-  // One thumbnail per color value — use that variant's image
   const colorThumbnails = useMemo(() => {
     if (!colorOption) return []
     return colorOption.values.map((colorValue) => {
@@ -108,85 +107,82 @@ export default function ProductInfo({ product }: ProductInfoProps) {
     await addToCart(selectedVariant.id)
   }
 
-  const selectedColorLabel = colorOption ? selectedOptions[colorOption.name] : null
-  const selectedSizeLabel  = sizeOption  ? selectedOptions[sizeOption.name]  : null
+  const selectedSizeLabel = sizeOption ? selectedOptions[sizeOption.name] : null
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.4 }}
-      className="flex flex-col p-8 lg:p-10"
+      className="flex flex-col p-6 lg:p-8"
     >
-
-      {/* ── Title + Price ────────────────────────────────────────── */}
-      <div className="flex items-start justify-between gap-6 mb-6">
-        <h1 className="font-sans text-xs tracking-widest uppercase text-[#111111] leading-relaxed">
+      {/* ── Title + Price ─────────────────────────────────────────── */}
+      <div className="flex items-start justify-between gap-4 mb-5">
+        <h1 className="font-sans text-[11px] tracking-[0.18em] uppercase text-bm-text-primary leading-relaxed">
           {product.title}
         </h1>
         <div className="text-right shrink-0">
-          <p className="font-sans text-sm text-[#111111]">{formatPrice(price)}</p>
+          <p className="font-sans text-[13px] text-bm-text-primary">{formatPrice(price)}</p>
           {comparePrice && (
-            <p className="font-sans text-xs text-[#AAAAAA] line-through">{formatPrice(comparePrice)}</p>
+            <p className="font-sans text-[11px] text-[#AAAAAA] line-through">{formatPrice(comparePrice)}</p>
           )}
         </div>
       </div>
 
-      {/* ── Colour label ─────────────────────────────────────────── */}
-      {selectedColorLabel && (
-        <p className="font-sans text-2xs tracking-widest uppercase text-[#737373] mb-3">
-          Colour: <span className="text-[#111111]">{selectedColorLabel}</span>
-        </p>
-      )}
-
       {/* ── Colour thumbnails ─────────────────────────────────────── */}
       {colorOption && colorThumbnails.length > 1 && (
-        <div className="flex gap-2 mb-6 flex-wrap">
-          {colorThumbnails.map(({ value, image }) => (
-            <button
-              key={value}
-              onClick={() => handleOptionChange(colorOption.name, value)}
-              aria-label={value}
-              className={cn(
-                'relative w-12 h-12 overflow-hidden bg-stone-200 transition-all duration-200',
-                selectedOptions[colorOption.name] === value
-                  ? 'ring-1 ring-[#1A1A1A] ring-offset-1'
-                  : 'opacity-50 hover:opacity-100'
-              )}
-            >
-              {image ? (
-                <Image
-                  src={image.url}
-                  alt={image.altText ?? value}
-                  fill
-                  sizes="48px"
-                  className="object-cover"
-                />
-              ) : (
-                <span className="absolute inset-0 bg-stone-300" />
-              )}
-            </button>
-          ))}
+        <div className="mb-5">
+          <p className="font-sans text-[10px] tracking-[0.18em] uppercase text-[#737373] mb-2.5">
+            Colour: <span className="text-bm-text-primary">{selectedOptions[colorOption.name]}</span>
+          </p>
+          <div className="flex gap-2 flex-wrap">
+            {colorThumbnails.map(({ value, image }) => (
+              <button
+                key={value}
+                onClick={() => handleOptionChange(colorOption.name, value)}
+                aria-label={value}
+                className={cn(
+                  'relative w-11 h-11 overflow-hidden bg-stone-200 transition-all duration-200',
+                  selectedOptions[colorOption.name] === value
+                    ? 'ring-1 ring-[#1A1A1A] ring-offset-1'
+                    : 'opacity-50 hover:opacity-100'
+                )}
+              >
+                {image ? (
+                  <Image
+                    src={image.url}
+                    alt={image.altText ?? value}
+                    fill
+                    sizes="44px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <span className="absolute inset-0 bg-stone-300" />
+                )}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
-      {/* ── Size selector ────────────────────────────────────────── */}
+      {/* ── Size selector — Acne Studios style ───────────────────── */}
       {sizeOption && (
-        <div className="mb-6">
+        <div className="mb-5">
           <div className="flex items-center justify-between mb-3">
-            <p className="font-sans text-2xs tracking-widest uppercase text-[#111111]">
+            <p className="font-sans text-[10px] tracking-[0.18em] uppercase text-bm-text-primary">
               {selectedSizeLabel ? `Size: ${selectedSizeLabel}` : 'Size'}
             </p>
             <Link
               href="/size-guide"
-              className="font-sans text-2xs tracking-widest uppercase text-[#737373] underline hover:text-[#111111] transition-colors duration-200"
+              className="font-sans text-[10px] tracking-[0.18em] uppercase text-[#737373] underline hover:text-bm-text-primary transition-colors duration-200"
             >
               Size Guide
             </Link>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {sizeOption.values.map((value) => {
+          {/* Shared-border row — Acne Studios style */}
+          <div className="flex flex-wrap">
+            {sizeOption.values.map((value, idx) => {
               const available = isSizeAvailable(value)
               const selected  = selectedOptions[sizeOption.name] === value
               return (
@@ -195,15 +191,23 @@ export default function ProductInfo({ product }: ProductInfoProps) {
                   onClick={() => available && handleOptionChange(sizeOption.name, value)}
                   disabled={!available}
                   className={cn(
-                    'font-sans text-2xs tracking-widest uppercase px-3 py-2 border transition-all duration-200',
+                    'relative font-sans text-[10px] tracking-[0.12em] uppercase',
+                    'px-3.5 py-3 border border-bm-text-primary',
+                    idx > 0 && '-ml-px',
+                    'transition-colors duration-150',
                     selected
-                      ? 'bg-[#1A1A1A] text-[#F5F5F5] border-[#1A1A1A]'
+                      ? 'bg-bm-text-primary text-white z-10'
                       : available
-                        ? 'bg-white text-[#1A1A1A] border-[#BDBDBD] hover:border-[#1A1A1A]'
-                        : 'bg-white text-[#AAAAAA] border-[#BDBDBD] cursor-not-allowed line-through'
+                        ? 'bg-transparent text-bm-text-primary hover:bg-bm-text-primary hover:text-white hover:z-10'
+                        : 'bg-transparent text-[#BBBBBB] border-[#DDDDDD] cursor-not-allowed'
                   )}
                 >
                   {value}
+                  {!available && (
+                    <span aria-hidden className="absolute inset-0 overflow-hidden pointer-events-none">
+                      <span className="absolute inset-x-0 top-1/2 h-px bg-[#CCCCCC] rotate-[-18deg] origin-center" />
+                    </span>
+                  )}
                 </button>
               )
             })}
@@ -211,22 +215,25 @@ export default function ProductInfo({ product }: ProductInfoProps) {
         </div>
       )}
 
-      {/* ── Other options (generic fallback) ─────────────────────── */}
+      {/* ── Other options ─────────────────────────────────────────── */}
       {otherOptions.map((option) => (
-        <div key={option.name} className="mb-6">
-          <p className="font-sans text-2xs tracking-widest uppercase text-[#111111] mb-3">
+        <div key={option.name} className="mb-5">
+          <p className="font-sans text-[10px] tracking-[0.18em] uppercase text-bm-text-primary mb-3">
             {option.name}{selectedOptions[option.name] ? `: ${selectedOptions[option.name]}` : ''}
           </p>
-          <div className="flex flex-wrap gap-2">
-            {option.values.map((value) => (
+          <div className="flex flex-wrap">
+            {option.values.map((value, idx) => (
               <button
                 key={value}
                 onClick={() => handleOptionChange(option.name, value)}
                 className={cn(
-                  'font-sans text-2xs tracking-widest uppercase px-3 py-2 border transition-all duration-200',
+                  'relative font-sans text-[10px] tracking-[0.12em] uppercase',
+                  'px-3.5 py-3 border border-bm-text-primary',
+                  idx > 0 && '-ml-px',
+                  'transition-colors duration-150',
                   selectedOptions[option.name] === value
-                    ? 'bg-[#1A1A1A] text-[#F5F5F5] border-[#1A1A1A]'
-                    : 'bg-white text-[#1A1A1A] border-[#BDBDBD] hover:border-[#1A1A1A]'
+                    ? 'bg-bm-text-primary text-white z-10'
+                    : 'bg-transparent text-bm-text-primary hover:bg-bm-text-primary hover:text-white hover:z-10'
                 )}
               >
                 {value}
@@ -236,15 +243,15 @@ export default function ProductInfo({ product }: ProductInfoProps) {
         </div>
       ))}
 
-      {/* ── Add to Bag + heart ───────────────────────────────────── */}
-      <div className="flex gap-3 mb-2">
+      {/* ── Add to Bag + wishlist ─────────────────────────────────── */}
+      <div className="flex gap-2.5 mb-2">
         <button
           onClick={handleAddToCart}
           disabled={!isAvailable || isPending}
           className={cn(
-            'flex-1 font-sans text-2xs tracking-widest uppercase py-4 transition-all duration-300',
+            'flex-1 font-sans text-[10px] tracking-[0.18em] uppercase py-4 transition-colors duration-200',
             isAvailable
-              ? 'bg-[#1A1A1A] text-[#F5F5F5] hover:bg-[#2D2D2D]'
+              ? 'bg-[#1A1A1A] text-white hover:bg-[#2D2D2D]'
               : 'bg-stone-200 text-stone-400 cursor-not-allowed'
           )}
         >
@@ -255,7 +262,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
           onClick={() => toggle(wishlistItem)}
           aria-label={isLiked ? 'Remove from wishlist' : 'Add to wishlist'}
           className={cn(
-            'w-14 border flex items-center justify-center transition-all duration-300',
+            'w-14 border flex items-center justify-center transition-all duration-200',
             isLiked
               ? 'border-[#1A1A1A] text-[#1A1A1A]'
               : 'border-[#BDBDBD] text-[#737373] hover:border-[#1A1A1A] hover:text-[#1A1A1A]'
@@ -266,20 +273,20 @@ export default function ProductInfo({ product }: ProductInfoProps) {
       </div>
 
       {!isAvailable && selectedVariant && (
-        <p className="font-sans text-2xs text-[#737373] tracking-wide mb-6">
+        <p className="font-sans text-[10px] text-[#737373] tracking-wide mb-4">
           This combination is currently unavailable
         </p>
       )}
 
       {/* ── Description ──────────────────────────────────────────── */}
       {product.description && (
-        <p className="font-sans text-2xs text-[#444444] uppercase tracking-widest leading-loose mt-6 mb-8">
+        <p className="font-sans text-[10px] text-[#444444] uppercase tracking-[0.14em] leading-loose mt-5 mb-6">
           {product.description}
         </p>
       )}
 
-      {/* ── Flat detail rows ─────────────────────────────────────── */}
-      <div className="border-t border-stone-200 mt-2">
+      {/* ── Detail rows ──────────────────────────────────────────── */}
+      <div className="border-t border-stone-200 mt-1">
         <DetailRow label="Size & Fit" value="True to size. Model wears size S." />
         <DetailRow
           label="Composition"
@@ -291,25 +298,24 @@ export default function ProductInfo({ product }: ProductInfoProps) {
           value={
             <>
               Free UK delivery over £150. 30-day returns.{' '}
-              <Link href="/shipping" className="underline hover:text-[#111111] transition-colors duration-200">
+              <Link href="/shipping" className="underline hover:text-bm-text-primary transition-colors duration-200">
                 Full policy →
               </Link>
             </>
           }
         />
       </div>
-
     </motion.div>
   )
 }
 
 function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="flex gap-6 py-4 border-b border-stone-200">
-      <span className="font-sans text-2xs tracking-widest uppercase text-[#737373] w-24 shrink-0 pt-px">
+    <div className="flex gap-5 py-4 border-b border-stone-200">
+      <span className="font-sans text-[10px] tracking-[0.14em] uppercase text-[#737373] w-24 shrink-0 pt-px">
         {label}
       </span>
-      <span className="font-sans text-xs text-[#444444] leading-relaxed">{value}</span>
+      <span className="font-sans text-[11px] text-[#444444] leading-relaxed">{value}</span>
     </div>
   )
 }

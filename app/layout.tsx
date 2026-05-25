@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Cormorant_Garamond, DM_Sans } from 'next/font/google'
+import { Cormorant_Garamond, Inter } from 'next/font/google'
 import './globals.css'
 import Header from '@/components/layout/Header'
 import CartDrawer from '@/components/cart/CartDrawer'
@@ -18,9 +18,9 @@ const fontSerif = Cormorant_Garamond({
   display: 'swap',
 })
 
-const fontSans = DM_Sans({
+const fontSans = Inter({
   subsets: ['latin'],
-  weight: ['300', '400', '500'],
+  weight: ['300', '400', '500', '600'],
   variable: '--font-sans-var',
   display: 'swap',
 })
@@ -47,7 +47,7 @@ export default async function RootLayout({
   const collections = await getCollections(8)
 
   return (
-    <html lang="en" className={`${fontSerif.variable} ${fontSans.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${fontSerif.variable} ${fontSans.variable}`}>
       <body className="bg-cream text-black font-sans">
         <CustomerProvider>
           <WishlistProvider>
