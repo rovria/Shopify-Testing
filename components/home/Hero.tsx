@@ -1,100 +1,71 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
+import { ShopifyImage } from '@/lib/shopify/types'
 
-const containerVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.12,
-      delayChildren: 0.3,
-    },
-  },
+interface HeroProps {
+  image?: ShopifyImage | null
+  title?: string
 }
 
-const itemVariants = {
-  hidden:  { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 1,
-      ease: [0.19, 1, 0.22, 1] as const,
-    },
-  },
-}
-
-export default function Hero() {
+export default function Hero({ image, title }: HeroProps) {
   return (
-    <section className="relative min-h-[100svh] flex flex-col items-center justify-center px-6 md:px-16 pt-[var(--header-height)] overflow-hidden bg-cream">
+    <section className="relative h-screen -mt-18 overflow-hidden bg-stone-900">
 
-      {/* Headline */}
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="text-center max-w-6xl"
-      >
+      {/* ── Background image (Shopify-managed) ─────────────────────── */}
+      {image ? (
+        <Image
+          src={image.url}
+          alt={image.altText ?? title ?? 'MILIOS collection'}
+          fill
+          sizes="100vw"
+          className="object-cover"
+          priority
+        />
+      ) : (
+        <div className="absolute inset-0 bg-stone-900" />
+      )}
+
+      {/* Subtle dark overlay for legibility */}
+      <div className="absolute inset-0 bg-black/30" />
+
+      {/* ── Bottom content ─────────────────────────────────────────── */}
+      <div className="absolute bottom-0 left-0 right-0 px-6 md:px-10 pb-10 md:pb-14 flex flex-col gap-6">
+
+        {/* Label */}
         <motion.p
-          variants={itemVariants}
-          className="font-sans text-xs tracking-widest uppercase text-stone-400 mb-8"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.2, ease: [0.19, 1, 0.22, 1] as const }}
+          className="font-serif text-[10px] tracking-[0.22em] uppercase text-white/70"
         >
-          New Collection — 2026
+          EXPERIENCE THE NEW 2026 COLLECTION
         </motion.p>
 
-        <motion.h1
-          variants={itemVariants}
-          className="font-serif text-6xl sm:text-7xl md:text-8xl tracking-tightest text-black text-balance leading-none"
-        >
-          Wear What
-          <br />
-          <em className="italic text-stone-400">Endures</em>
-        </motion.h1>
-
-        <motion.p
-          variants={itemVariants}
-          className="font-sans text-sm md:text-base text-stone-500 mt-8 max-w-sm mx-auto leading-relaxed"
-        >
-          Timeless ready-to-wear for those who value craft over trend.
-        </motion.p>
-
+        {/* CTA buttons */}
         <motion.div
-          variants={itemVariants}
-          className="mt-12 flex items-center justify-center gap-6"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.38, ease: [0.19, 1, 0.22, 1] as const }}
+          className="flex items-center gap-3"
         >
-          {/* Both buttons point to /collections — the page that now exists */}
           <Link
-            href="/collections"
-            className="font-sans text-xs tracking-widest uppercase border border-black text-black px-8 py-4 hover:bg-black hover:text-cream transition-colors duration-500"
+            href="/collections/ss-2026"
+            className="font-serif text-[10px] tracking-[0.18em] uppercase text-white border border-white/70 px-7 py-3 hover:bg-white hover:text-black transition-colors duration-300"
           >
-            Shop Now
+            DISCOVER NOW
           </Link>
           <Link
             href="/collections"
-            className="font-sans text-xs tracking-widest uppercase text-stone-500 hover:text-black transition-colors duration-300"
+            className="font-serif text-[10px] tracking-[0.18em] uppercase text-white border border-white/70 px-7 py-3 hover:bg-white hover:text-black transition-colors duration-300"
           >
-            All Collections →
+            LATEST COLLECTION
           </Link>
         </motion.div>
-      </motion.div>
 
-      {/* Scroll indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.4, duration: 0.8 }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3"
-      >
-        <span className="font-sans text-2xs tracking-widest uppercase text-stone-400">
-          Scroll
-        </span>
-        <motion.div
-          animate={{ scaleY: [1, 1.4, 1], opacity: [0.4, 1, 0.4] }}
-          transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-          className="w-px h-8 bg-stone-400 origin-top"
-        />
-      </motion.div>
+      </div>
 
     </section>
   )

@@ -1,13 +1,7 @@
-// components/cart/CartItem.tsx
-//
-// A single line item in the cart drawer.
-// Shows: image, product name, variant, price, quantity controls, remove.
-
 'use client'
 
 import Image from 'next/image'
 import { CartItem as CartItemType } from '@/lib/shopify/types'
-import { formatPrice } from '@/lib/utils'
 import { cn } from '@/lib/utils'
 import { useCart } from '@/context/CartContext'
 
@@ -15,92 +9,109 @@ interface CartItemProps {
   item: CartItemType
 }
 
+function formatItemPrice(amount: string, currencyCode: string): string {
+  const formatted = new Intl.NumberFormat('en-US', {
+    style:                 'currency',
+    currency:              currencyCode,
+    minimumFractionDigits: amount.endsWith('.00') ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(parseFloat(amount))
+  return `${currencyCode} ${formatted}`
+}
+
 export default function CartItem({ item }: CartItemProps) {
   const { removeFromCart, updateQuantity, isPending } = useCart()
+  const { merchandise, quantity } = item
 
-  const { merchandise, quantity, cost } = item
+  // Filter "Default Title" — appears on single-variant products
+  const options = merchandise.selectedOptions.filter(
+    (o) => o.value !== 'Default Title'
+  )
 
-  // Filter out "Default Title" — shown on products with no real options
-  const variantTitle = merchandise.selectedOptions
-    .filter(opt => opt.value !== 'Default Title')
-    .map(opt => opt.value)
-    .join(' / ')
+  const price = formatItemPrice(
+    merchandise.price.amount,
+    merchandise.price.currencyCode
+  )
 
   return (
-    <div className={cn(
-      'flex gap-4 py-6 border-b border-stone-200 last:border-0',
-      'transition-opacity duration-200',
-      isPending && 'opacity-50 pointer-events-none',
-    )}>
+    <div
+      className={cn(
+        'flex gap-4 px-6 py-5 border-b border-[#E5E5E5]',
+        isPending && 'opacity-50 pointer-events-none'
+      )}
+    >
 
-      {/* ── IMAGE ──────────────────────────────────────────────── */}
-      <div className="relative w-20 h-24 flex-shrink-0 bg-stone-100 overflow-hidden">
+      {/* ── Product image ───────────────────────────────────────── */}
+      <div className="relative w-[100px] h-[100px] shrink-0 bg-[#C0C0C0] overflow-hidden">
         {merchandise.product.featuredImage ? (
           <Image
             src={merchandise.product.featuredImage.url}
             alt={merchandise.product.featuredImage.altText ?? merchandise.product.title}
             fill
-            sizes="80px"
+            sizes="100px"
             className="object-cover"
           />
-        ) : (
-          <div className="w-full h-full bg-stone-200" />
-        )}
+        ) : null}
       </div>
 
-      {/* ── DETAILS ────────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col justify-between min-w-0">
+      {/* ── Details ────────────────────────────────────────────── */}
+      <div className="flex-1 flex flex-col min-w-0">
 
-        {/* Top row: title + price */}
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="font-sans text-sm text-black truncate">
-              {merchandise.product.title}
-            </p>
-            {variantTitle && (
-              <p className="font-sans text-xs text-stone-400 mt-0.5">
-                {variantTitle}
-              </p>
-            )}
-          </div>
-          <p className="font-sans text-sm text-black flex-shrink-0">
-            {formatPrice(cost.totalAmount)}
+        {/* Name + price */}
+        <div className="flex items-start justify-between gap-3 mb-2">
+          <p className="font-serif text-[11px] tracking-[0.14em] uppercase text-black font-medium leading-tight">
+            {merchandise.product.title}
+          </p>
+          <p className="font-serif text-[11px] tracking-[0.1em] uppercase text-black shrink-0">
+            {price}
           </p>
         </div>
 
-        {/* Bottom row: quantity controls + remove */}
-        <div className="flex items-center justify-between mt-3">
-
-          {/* Quantity control */}
-          <div className="flex items-center border border-stone-200">
-            <button
-              onClick={() => updateQuantity(item.id, quantity - 1)}
-              aria-label="Decrease quantity"
-              className="w-8 h-8 flex items-center justify-center text-stone-500 hover:text-black transition-colors"
-            >
-              −
-            </button>
-            <span className="font-sans text-xs w-8 text-center">
-              {quantity}
-            </span>
-            <button
-              onClick={() => updateQuantity(item.id, quantity + 1)}
-              aria-label="Increase quantity"
-              className="w-8 h-8 flex items-center justify-center text-stone-500 hover:text-black transition-colors"
-            >
-              +
-            </button>
+        {/* Options: COLOR: BLACK / SIZE: M */}
+        {options.length > 0 && (
+          <div className="mb-3 space-y-0.5">
+            {options.map((opt) => (
+              <p
+                key={opt.name}
+                className="font-serif text-[10px] tracking-[0.1em] uppercase text-stone-400"
+              >
+                {opt.name}: {opt.value}
+              </p>
+            ))}
           </div>
+        )}
 
-          {/* Remove */}
+        {/* Quantity selector — 3-cell black-border grid */}
+        <div className="flex border border-black w-fit">
           <button
-            onClick={() => removeFromCart(item.id)}
-            className="font-sans text-xs tracking-wide text-stone-400 hover:text-black transition-colors"
+            onClick={() => updateQuantity(item.id, quantity - 1)}
+            aria-label="Decrease quantity"
+            className="w-[46px] h-9 flex items-center justify-center font-serif text-sm text-black hover:bg-stone-50 transition-colors duration-150 border-r border-black"
           >
-            Remove
+            −
           </button>
 
+          <span className="w-[46px] h-9 flex items-center justify-center font-serif text-[11px] tracking-[0.1em] text-black select-none">
+            {String(quantity).padStart(2, '0')}
+          </span>
+
+          <button
+            onClick={() => updateQuantity(item.id, quantity + 1)}
+            aria-label="Increase quantity"
+            className="w-[46px] h-9 flex items-center justify-center font-serif text-sm text-black hover:bg-stone-50 transition-colors duration-150 border-l border-black"
+          >
+            +
+          </button>
         </div>
+
+        {/* Remove */}
+        <button
+          onClick={() => removeFromCart(item.id)}
+          className="mt-2 font-serif text-[10px] tracking-[0.14em] uppercase text-stone-400 hover:text-black transition-colors duration-200 text-left w-fit"
+        >
+          Remove
+        </button>
+
       </div>
     </div>
   )

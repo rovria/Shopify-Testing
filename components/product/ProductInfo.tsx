@@ -3,7 +3,6 @@
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { motion } from 'framer-motion'
 import { Product, ProductVariant } from '@/lib/shopify/types'
 import { formatPrice } from '@/lib/utils'
 import { cn } from '@/lib/utils'
@@ -17,8 +16,8 @@ interface ProductInfoProps {
 function HeartIcon({ filled }: { filled: boolean }) {
   return (
     <svg
-      width="18"
-      height="18"
+      width="16"
+      height="16"
       viewBox="0 0 24 24"
       fill={filled ? 'currentColor' : 'none'}
       stroke="currentColor"
@@ -108,23 +107,31 @@ export default function ProductInfo({ product }: ProductInfoProps) {
   }
 
   const selectedSizeLabel = sizeOption ? selectedOptions[sizeOption.name] : null
+  const collectionLabel = product.productType || (product.tags[0] ?? null)
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.4 }}
-      className="flex flex-col p-6 lg:p-8"
-    >
+    <div className="flex flex-col px-6 py-6 lg:px-7 lg:py-7 bg-white h-full">
+
+      {/* ── Collection label ──────────────────────────────────────── */}
+      {collectionLabel && (
+        <p className="font-serif text-[9px] tracking-[0.22em] uppercase text-stone-400 mb-1">
+          {collectionLabel}
+        </p>
+      )}
+
       {/* ── Title + Price ─────────────────────────────────────────── */}
       <div className="flex items-start justify-between gap-4 mb-5">
-        <h1 className="font-sans text-[11px] tracking-[0.18em] uppercase text-bm-text-primary leading-relaxed">
+        <h1 className="font-serif text-[11px] tracking-[0.18em] uppercase text-black leading-snug">
           {product.title}
         </h1>
         <div className="text-right shrink-0">
-          <p className="font-sans text-[13px] text-bm-text-primary">{formatPrice(price)}</p>
+          <p className="font-serif text-[11px] tracking-[0.12em] uppercase text-black">
+            {formatPrice(price)}
+          </p>
           {comparePrice && (
-            <p className="font-sans text-[11px] text-[#AAAAAA] line-through">{formatPrice(comparePrice)}</p>
+            <p className="font-serif text-[10px] text-stone-400 line-through mt-0.5">
+              {formatPrice(comparePrice)}
+            </p>
           )}
         </div>
       </div>
@@ -132,9 +139,6 @@ export default function ProductInfo({ product }: ProductInfoProps) {
       {/* ── Colour thumbnails ─────────────────────────────────────── */}
       {colorOption && colorThumbnails.length > 1 && (
         <div className="mb-5">
-          <p className="font-sans text-[10px] tracking-[0.18em] uppercase text-[#737373] mb-2.5">
-            Colour: <span className="text-bm-text-primary">{selectedOptions[colorOption.name]}</span>
-          </p>
           <div className="flex gap-2 flex-wrap">
             {colorThumbnails.map(({ value, image }) => (
               <button
@@ -144,7 +148,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
                 className={cn(
                   'relative w-11 h-11 overflow-hidden bg-stone-200 transition-all duration-200',
                   selectedOptions[colorOption.name] === value
-                    ? 'ring-1 ring-[#1A1A1A] ring-offset-1'
+                    ? 'ring-1 ring-black ring-offset-1'
                     : 'opacity-50 hover:opacity-100'
                 )}
               >
@@ -165,22 +169,21 @@ export default function ProductInfo({ product }: ProductInfoProps) {
         </div>
       )}
 
-      {/* ── Size selector — Acne Studios style ───────────────────── */}
+      {/* ── Size selector ─────────────────────────────────────────── */}
       {sizeOption && (
-        <div className="mb-5">
+        <div className="mb-4">
           <div className="flex items-center justify-between mb-3">
-            <p className="font-sans text-[10px] tracking-[0.18em] uppercase text-bm-text-primary">
-              {selectedSizeLabel ? `Size: ${selectedSizeLabel}` : 'Size'}
+            <p className="font-serif text-[10px] tracking-[0.18em] uppercase text-black">
+              {selectedSizeLabel ? `SIZE: ${selectedSizeLabel}` : 'SIZE'}
             </p>
             <Link
               href="/size-guide"
-              className="font-sans text-[10px] tracking-[0.18em] uppercase text-[#737373] underline hover:text-bm-text-primary transition-colors duration-200"
+              className="font-serif text-[10px] tracking-[0.18em] uppercase text-stone-400 hover:text-black transition-colors duration-200"
             >
-              Size Guide
+              SIZE GUIDE
             </Link>
           </div>
 
-          {/* Shared-border row — Acne Studios style */}
           <div className="flex flex-wrap">
             {sizeOption.values.map((value, idx) => {
               const available = isSizeAvailable(value)
@@ -191,21 +194,21 @@ export default function ProductInfo({ product }: ProductInfoProps) {
                   onClick={() => available && handleOptionChange(sizeOption.name, value)}
                   disabled={!available}
                   className={cn(
-                    'relative font-sans text-[10px] tracking-[0.12em] uppercase',
-                    'px-3.5 py-3 border border-bm-text-primary',
+                    'relative font-serif text-[10px] tracking-[0.12em] uppercase',
+                    'px-3.5 py-3 border border-black',
                     idx > 0 && '-ml-px',
                     'transition-colors duration-150',
                     selected
-                      ? 'bg-bm-text-primary text-white z-10'
+                      ? 'bg-black text-white z-10'
                       : available
-                        ? 'bg-transparent text-bm-text-primary hover:bg-bm-text-primary hover:text-white hover:z-10'
-                        : 'bg-transparent text-[#BBBBBB] border-[#DDDDDD] cursor-not-allowed'
+                        ? 'bg-transparent text-black hover:bg-black hover:text-white hover:z-10'
+                        : 'bg-transparent text-stone-300 border-stone-200 cursor-not-allowed'
                   )}
                 >
                   {value}
                   {!available && (
                     <span aria-hidden className="absolute inset-0 overflow-hidden pointer-events-none">
-                      <span className="absolute inset-x-0 top-1/2 h-px bg-[#CCCCCC] rotate-[-18deg] origin-center" />
+                      <span className="absolute inset-x-0 top-1/2 h-px bg-stone-300 rotate-[-18deg] origin-center" />
                     </span>
                   )}
                 </button>
@@ -217,8 +220,8 @@ export default function ProductInfo({ product }: ProductInfoProps) {
 
       {/* ── Other options ─────────────────────────────────────────── */}
       {otherOptions.map((option) => (
-        <div key={option.name} className="mb-5">
-          <p className="font-sans text-[10px] tracking-[0.18em] uppercase text-bm-text-primary mb-3">
+        <div key={option.name} className="mb-4">
+          <p className="font-serif text-[10px] tracking-[0.18em] uppercase text-black mb-3">
             {option.name}{selectedOptions[option.name] ? `: ${selectedOptions[option.name]}` : ''}
           </p>
           <div className="flex flex-wrap">
@@ -227,13 +230,13 @@ export default function ProductInfo({ product }: ProductInfoProps) {
                 key={value}
                 onClick={() => handleOptionChange(option.name, value)}
                 className={cn(
-                  'relative font-sans text-[10px] tracking-[0.12em] uppercase',
-                  'px-3.5 py-3 border border-bm-text-primary',
+                  'relative font-serif text-[10px] tracking-[0.12em] uppercase',
+                  'px-3.5 py-3 border border-black',
                   idx > 0 && '-ml-px',
                   'transition-colors duration-150',
                   selectedOptions[option.name] === value
-                    ? 'bg-bm-text-primary text-white z-10'
-                    : 'bg-transparent text-bm-text-primary hover:bg-bm-text-primary hover:text-white hover:z-10'
+                    ? 'bg-black text-white z-10'
+                    : 'bg-transparent text-black hover:bg-black hover:text-white hover:z-10'
                 )}
               >
                 {value}
@@ -244,18 +247,18 @@ export default function ProductInfo({ product }: ProductInfoProps) {
       ))}
 
       {/* ── Add to Bag + wishlist ─────────────────────────────────── */}
-      <div className="flex gap-2.5 mb-2">
+      <div className="flex gap-2 mb-1 mt-2">
         <button
           onClick={handleAddToCart}
           disabled={!isAvailable || isPending}
           className={cn(
-            'flex-1 font-sans text-[10px] tracking-[0.18em] uppercase py-4 transition-colors duration-200',
+            'flex-1 font-serif text-[10px] tracking-[0.22em] uppercase py-4 transition-colors duration-200',
             isAvailable
-              ? 'bg-[#1A1A1A] text-white hover:bg-[#2D2D2D]'
+              ? 'bg-black text-white hover:bg-stone-900'
               : 'bg-stone-200 text-stone-400 cursor-not-allowed'
           )}
         >
-          {isPending ? 'Adding...' : isAvailable ? 'Add to Bag' : 'Sold Out'}
+          {isPending ? 'ADDING...' : isAvailable ? 'ADD TO BAG' : 'SOLD OUT'}
         </button>
 
         <button
@@ -264,8 +267,8 @@ export default function ProductInfo({ product }: ProductInfoProps) {
           className={cn(
             'w-14 border flex items-center justify-center transition-all duration-200',
             isLiked
-              ? 'border-[#1A1A1A] text-[#1A1A1A]'
-              : 'border-[#BDBDBD] text-[#737373] hover:border-[#1A1A1A] hover:text-[#1A1A1A]'
+              ? 'border-black text-black'
+              : 'border-stone-300 text-stone-400 hover:border-black hover:text-black'
           )}
         >
           <HeartIcon filled={isLiked} />
@@ -273,49 +276,49 @@ export default function ProductInfo({ product }: ProductInfoProps) {
       </div>
 
       {!isAvailable && selectedVariant && (
-        <p className="font-sans text-[10px] text-[#737373] tracking-wide mb-4">
+        <p className="font-serif text-[10px] tracking-wide text-stone-400 mt-1 mb-2">
           This combination is currently unavailable
         </p>
       )}
 
       {/* ── Description ──────────────────────────────────────────── */}
       {product.description && (
-        <p className="font-sans text-[10px] text-[#444444] uppercase tracking-[0.14em] leading-loose mt-5 mb-6">
+        <p className="font-serif text-[10px] tracking-[0.14em] uppercase text-black leading-loose mt-5 mb-5">
           {product.description}
         </p>
       )}
 
       {/* ── Detail rows ──────────────────────────────────────────── */}
-      <div className="border-t border-stone-200 mt-1">
-        <DetailRow label="Size & Fit" value="True to size. Model wears size S." />
+      <div className="border-t border-[#E5E5E5] mt-auto">
+        <DetailRow label="SIZE & FIT" value="Main model is wearing size L and he is 6.2ft/1.88m with chest 38cm/38cm." />
+        <DetailRow label="COMPOSITION" value="34% Cotton — 33% Linen — 33% Nylon" />
+        <DetailRow label="MADE IN" value="Italy" />
         <DetailRow
-          label="Composition"
-          value={product.tags.length > 0 ? product.tags.join(', ') : '100% Natural Fibres'}
-        />
-        <DetailRow label="Made In" value="Italy" />
-        <DetailRow
-          label="Delivery Info"
+          label="DELIVERY INFO"
           value={
             <>
-              Free UK delivery over £150. 30-day returns.{' '}
-              <Link href="/shipping" className="underline hover:text-bm-text-primary transition-colors duration-200">
-                Full policy →
-              </Link>
+              Free Shipping over €300 / $350 / £300 / HK$ 2800 / ¥45000.{' '}
+              Worldwide Express Shipping 2-5 days. Europe Standard Shipping 2-5 days.{' '}
+              <Link href="/shipping" className="underline hover:text-black transition-colors duration-200">
+                Check the shipping costs for your country here.
+              </Link>{' '}
+              Returns: 14 days to return. Exchanges: 14 days to exchange, free of charges.
             </>
           }
         />
       </div>
-    </motion.div>
+
+    </div>
   )
 }
 
 function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="flex gap-5 py-4 border-b border-stone-200">
-      <span className="font-sans text-[10px] tracking-[0.14em] uppercase text-[#737373] w-24 shrink-0 pt-px">
+    <div className="flex gap-6 py-4 border-b border-[#E5E5E5]">
+      <span className="font-serif text-[9px] tracking-[0.18em] uppercase text-stone-400 w-24 shrink-0 pt-px leading-relaxed">
         {label}
       </span>
-      <span className="font-sans text-[11px] text-[#444444] leading-relaxed">{value}</span>
+      <span className="font-serif text-[10px] tracking-[0.08em] text-black leading-relaxed">{value}</span>
     </div>
   )
 }

@@ -40,46 +40,62 @@ export default async function CollectionPage({ params, searchParams }: Props) {
 
   if (!collection) notFound()
 
-  const products = collection.products.nodes
+  const products     = collection.products.nodes
+  const hasNextPage  = collection.products.pageInfo.hasNextPage
 
   return (
-    <main className="pt-(--header-height) min-h-screen">
+    <main className="pt-(--header-height) min-h-screen bg-white">
 
+      {/* Filter bar + hero + heading */}
       <CollectionHeader
         title={collection.title}
         description={collection.description}
         productCount={products.length}
+        image={collection.image}
       />
 
-      <div className="px-6 md:px-10 lg:px-16 py-10 md:py-14">
+      {/* Sort row + product grid */}
+      <div className="px-6 md:px-8">
 
-        {/* Sort bar */}
-        <div className="flex justify-end mb-8">
+        {/* Sort row */}
+        <div className="flex justify-end py-4">
           <Suspense fallback={null}>
             <SortSelector currentSort={sort} />
           </Suspense>
         </div>
 
         {products.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 md:gap-x-6 gap-y-12">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-1">
             {products.map((product, i) => (
               <ProductCard
                 key={product.id}
                 product={product}
                 index={i}
-                priority={i < 4}
+                priority={i < 3}
               />
             ))}
           </div>
         ) : (
           <div className="flex items-center justify-center py-32">
-            <p className="font-sans text-sm tracking-widest uppercase text-stone-400">
+            <p className="font-serif text-[10px] tracking-[0.18em] uppercase text-stone-400">
               No products in this collection
             </p>
           </div>
         )}
 
+        {/* Load more indicator */}
+        {hasNextPage && (
+          <div className="py-16 flex items-center justify-center">
+            <p className="font-serif text-[10px] tracking-[0.18em] uppercase text-stone-400">
+              LOADING MORE...
+            </p>
+          </div>
+        )}
+
+        {/* Bottom spacing */}
+        <div className="h-16" />
       </div>
+
     </main>
   )
 }

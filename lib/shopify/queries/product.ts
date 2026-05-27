@@ -91,6 +91,7 @@ export const GET_PRODUCT_QUERY = `
       description
       descriptionHtml
       availableForSale
+      productType
       tags
       updatedAt
       seo {

@@ -1,13 +1,3 @@
-// components/collection/SortSelector.tsx
-//
-// Client component — updates the URL's ?sort= param on change.
-// The collection page reads that param server-side and passes it to Shopify.
-//
-// URL-based sorting means:
-//   ✓ Shareable sorted URLs
-//   ✓ Browser back/forward works correctly
-//   ✓ No extra client state needed
-
 'use client'
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
@@ -20,38 +10,46 @@ interface SortSelectorProps {
   currentSort: SortValue
 }
 
+function SortIcon() {
+  return (
+    <svg width="12" height="10" viewBox="0 0 12 10" fill="none" aria-hidden>
+      <rect y="0"  width="12" height="1.5" fill="currentColor" />
+      <rect y="4"  width="9"  height="1.5" fill="currentColor" />
+      <rect y="8"  width="6"  height="1.5" fill="currentColor" />
+    </svg>
+  )
+}
+
 export default function SortSelector({ currentSort }: SortSelectorProps) {
-  const router      = useRouter()
-  const pathname    = usePathname()
+  const router       = useRouter()
+  const pathname     = usePathname()
   const searchParams = useSearchParams()
 
   const handleChange = useCallback((value: string) => {
-    // Build new search params, preserving any existing ones (future filters)
     const params = new URLSearchParams(searchParams.toString())
-
     if (value === 'featured') {
-      params.delete('sort')   // featured is default — clean URL, no param needed
+      params.delete('sort')
     } else {
       params.set('sort', value)
     }
-
     const query = params.toString()
     router.push(`${pathname}${query ? `?${query}` : ''}`, { scroll: false })
   }, [router, pathname, searchParams])
 
   return (
-    <div className="flex items-center gap-3">
-      <label
-        htmlFor="sort"
-        className="font-sans text-xs tracking-widest uppercase text-stone-400 hidden sm:block"
-      >
-        Sort
-      </label>
+    <div className="relative flex items-center gap-2 cursor-pointer group">
+      {/* Visual label */}
+      <SortIcon />
+      <span className="font-serif text-[10px] tracking-[0.18em] uppercase text-black group-hover:text-stone-400 transition-colors duration-200 pointer-events-none">
+        Sort by
+      </span>
+
+      {/* Invisible native select layered on top for interaction */}
       <select
-        id="sort"
         value={currentSort}
         onChange={(e) => handleChange(e.target.value)}
-        className="font-sans text-xs tracking-wide bg-transparent border border-stone-200 px-3 py-2 text-stone-600 hover:border-stone-400 focus:outline-none focus:border-black transition-colors duration-200 cursor-pointer"
+        aria-label="Sort products"
+        className="absolute inset-0 opacity-0 cursor-pointer w-full"
       >
         {SORT_OPTIONS.map((opt) => (
           <option key={opt.value} value={opt.value}>

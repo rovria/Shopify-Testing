@@ -49,22 +49,15 @@ export default async function ProductPage({
     <>
       <ProductPageLayout product={product} />
 
-      {/* ── RELATED PRODUCTS ───────────────────────────────────── */}
+      {/* ── YOU MIGHT ALSO LIKE ────────────────────────────────── */}
       {relatedProducts.length > 0 && (
-        <section className="border-t border-stone-200 px-6 md:px-10 lg:px-16 py-16 md:py-22">
-          <div className="flex items-end justify-between mb-12">
-            <div>
-              <p className="font-sans text-xs tracking-widest uppercase text-stone-400 mb-3">
-                You May Also Like
-              </p>
-              <h2 className="font-serif text-4xl tracking-tighter">
-                Related Products
-              </h2>
-            </div>
-          </div>
+        <section className="bg-[#EFEFEF] pt-10 pb-0">
+          <h2 className="font-serif text-[11px] tracking-[0.22em] uppercase text-black px-6 md:px-10 mb-6">
+            YOU MIGHT ALSO LIKE
+          </h2>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 md:gap-x-6 gap-y-12">
-            {relatedProducts.map((p, i) => (
+          <div className="grid grid-cols-3 gap-1">
+            {relatedProducts.slice(0, 3).map((p, i) => (
               <ProductCard key={p.id} product={p} index={i} />
             ))}
           </div>

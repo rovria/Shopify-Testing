@@ -10,7 +10,7 @@ interface ProductPageLayoutProps {
 }
 
 export default function ProductPageLayout({ product }: ProductPageLayoutProps) {
-  const infoRef = useRef<HTMLDivElement>(null)
+  const infoRef  = useRef<HTMLDivElement>(null)
   const [bottomPad, setBottomPad] = useState(0)
 
   useEffect(() => {
@@ -19,11 +19,7 @@ export default function ProductPageLayout({ product }: ProductPageLayoutProps) {
 
     function update() {
       if (!el) return
-      if (window.innerWidth >= 1024) {
-        setBottomPad(0)
-      } else {
-        setBottomPad(el.offsetHeight)
-      }
+      setBottomPad(window.innerWidth >= 1024 ? 0 : el.offsetHeight)
     }
 
     const obs = new ResizeObserver(update)
@@ -44,21 +40,20 @@ export default function ProductPageLayout({ product }: ProductPageLayoutProps) {
     >
       {/* LEFT — scrollable image stack */}
       <div
-        className="flex-1 bg-[#EBEBEB]"
+        className="flex-1 bg-[#E8E8E8]"
         style={{ paddingBottom: bottomPad > 0 ? bottomPad : undefined }}
       >
         <ProductGallery images={product.images.nodes} title={product.title} />
       </div>
 
-      {/* RIGHT — fixed bottom sheet on mobile, sticky column on desktop */}
+      {/* RIGHT — sticky on desktop, fixed bottom sheet on mobile */}
       <div
         ref={infoRef}
         className="
-          fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-[#F3F3F3]
-          lg:static lg:w-[440px] lg:shrink-0 lg:border-t-0 lg:border-l lg:z-auto
+          fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E5E5] bg-white
+          lg:static lg:w-100 lg:shrink-0 lg:border-t-0 lg:border-l lg:border-[#E5E5E5] lg:z-auto
         "
       >
-        {/* Mobile: scrollable inside capped panel. Desktop: full-height sticky. */}
         <div
           className="
             overflow-y-auto scrollbar-hide

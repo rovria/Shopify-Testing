@@ -190,6 +190,12 @@
   --duration-1000: 1000ms;
   --duration-1200: 1200ms;
 
+  /* ── ANIMATIONS ────────────────────────────────────────────────
+   * Prefix: --animate-*
+   * Usage:  animate-marquee
+   */
+  --animate-marquee: marquee 28s linear infinite;
+
   /* ── ASPECT RATIOS ─────────────────────────────────────────────
    * Prefix: --aspect-*
    * Usage:  aspect-product, aspect-editorial
@@ -218,14 +224,21 @@
  * Think of these as "app-level" variables vs "design-token" variables.
  */
 :root {
-  --header-height:  72px;
-  --color-bg:       #F2F0EB;
-  --color-fg:       #0A0A0A;
-  --color-border:   #E8E4DC;
-  --color-muted:    #7A756C;
-  --ease-luxury:    cubic-bezier(0.25, 0.1, 0.25, 1);
-  --ease-out-expo:  cubic-bezier(0.19, 1, 0.22, 1);
-  --duration-base:  600ms;
+  --header-height:      72px;  /* announcement ticker (~28px) + nav bar (44px) */
+  --filter-bar-height:  40px;  /* h-10 — the black collection filter bar */
+  --filter-panel-top:   calc(var(--header-height) + var(--filter-bar-height)); /* 112px */
+  --color-bg:           #FFFFFF;
+  --color-fg:           #000000;
+  --color-border:       #E5E5E5;
+  --color-muted:        #7A7A7A;
+  --ease-luxury:        cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-out-expo:      cubic-bezier(0.19, 1, 0.22, 1);
+  --duration-base:      600ms;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
 }
 
 /* ─── BASE RESETS ────────────────────────────────────────────────── */

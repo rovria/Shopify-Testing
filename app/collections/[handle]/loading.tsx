@@ -1,31 +1,38 @@
-// Shown while the collection page fetches from Shopify.
-// Matches the exact grid layout so there's no layout shift when content arrives.
-
 export default function CollectionLoading() {
   return (
-    <div className="pt-[var(--header-height)]">
+    <div className="pt-(--header-height) min-h-screen bg-white">
 
-      {/* Header skeleton */}
-      <div className="px-6 md:px-16 pt-16 pb-10 border-b border-stone-200">
-        <div className="w-16 h-3 bg-stone-200 rounded mb-5 animate-pulse" />
-        <div className="w-48 h-10 bg-stone-200 rounded animate-pulse" />
+      {/* Filter bar skeleton */}
+      <div className="bg-black h-10" />
+
+      {/* Hero skeleton */}
+      <div className="w-full h-[45vh] bg-stone-200 animate-pulse" />
+
+      {/* Heading skeleton */}
+      <div className="px-6 md:px-8 pt-8 pb-2">
+        <div className="w-64 h-10 bg-stone-200 rounded animate-pulse" />
       </div>
-      <div className="px-6 md:px-16 py-4 border-b border-stone-200">
-        <div className="w-20 h-3 bg-stone-200 rounded animate-pulse" />
+
+      {/* Sort row skeleton */}
+      <div className="px-6 md:px-8 flex justify-end py-4">
+        <div className="w-20 h-4 bg-stone-200 rounded animate-pulse" />
       </div>
 
       {/* Product grid skeleton */}
-      <div className="px-6 md:px-10 lg:px-16 py-12 md:py-16">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 md:gap-x-6 gap-y-12">
-          {Array.from({ length: 8 }).map((_, i) => (
+      <div className="px-6 md:px-8">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-1">
+          {Array.from({ length: 6 }).map((_, i) => (
             <div key={i}>
-              <div className="aspect-product bg-stone-100 animate-pulse mb-4" />
-              <div className="w-3/4 h-3 bg-stone-200 rounded animate-pulse mb-2" />
-              <div className="w-1/4 h-3 bg-stone-200 rounded animate-pulse" />
+              <div className="aspect-square bg-stone-200 animate-pulse mb-2.5" />
+              <div className="flex items-center justify-between gap-2 px-0.5">
+                <div className="w-2/3 h-2.5 bg-stone-200 rounded animate-pulse" />
+                <div className="w-1/5 h-2.5 bg-stone-200 rounded animate-pulse" />
+              </div>
             </div>
           ))}
         </div>
       </div>
+
     </div>
   )
 }

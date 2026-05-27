@@ -30,6 +30,8 @@ import {
   GET_PRODUCTS_BY_TAG_QUERY,
 } from './queries/product'
 
+import { SEARCH_QUERY } from './queries/search'
+
 import {
   GET_COLLECTION_QUERY,
   GET_COLLECTION_WITH_PRODUCTS_QUERY,
@@ -166,6 +168,24 @@ export async function getProductsByTag(
     revalidate: 60,
   })
   return data.products.nodes
+}
+
+export async function searchProducts(
+  query: string,
+  first = 12
+): Promise<{ results: ProductCard[]; totalCount: number }> {
+  if (!query.trim()) return { results: [], totalCount: 0 }
+  const data = await shopifyFetch<{
+    search: { totalCount: number; nodes: ProductCard[] }
+  }>({
+    query: SEARCH_QUERY,
+    variables: { query, first },
+    cache: 'no-store',
+  })
+  return {
+    results:    data.search.nodes ?? [],
+    totalCount: data.search.totalCount ?? 0,
+  }
 }
 
 // ─── COLLECTION FUNCTIONS ─────────────────────────────────────────

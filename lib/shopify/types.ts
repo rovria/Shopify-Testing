@@ -67,6 +67,7 @@ export interface Product {
   description: string
   descriptionHtml: string   // rich text — we'll render this as HTML
   availableForSale: boolean
+  productType: string
   tags: string[]
   priceRange: {
     minVariantPrice: Money

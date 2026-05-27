@@ -1,125 +1,85 @@
+'use client'
+
+import { useState } from 'react'
 import Link from 'next/link'
 import { Collection } from '@/lib/shopify/types'
+import NewsletterModal from '@/components/newsletter/NewsletterModal'
 
-const INFO_LINKS = [
-  { label: 'About',          href: '/about'          },
-  { label: 'Sustainability', href: '/sustainability'  },
-  { label: 'Careers',        href: '/careers'         },
+const LEFT_LINKS = [
+  { label: 'ABOUT',     href: '/about'     },
+  { label: 'INSTAGRAM', href: 'https://instagram.com' },
+  { label: 'TRACKING',  href: '/tracking'  },
 ]
 
-const SUPPORT_LINKS = [
-  { label: 'Shipping & Returns', href: '/shipping'   },
-  { label: 'Size Guide',         href: '/size-guide'  },
-  { label: 'Contact',            href: '/contact'     },
-  { label: 'FAQ',                href: '/faq'         },
+const RIGHT_LINKS = [
+  { label: 'CUSTOMER RELATIONS', href: '/contact' },
+  { label: 'LEGAL',              href: '/terms'   },
 ]
 
 interface FooterProps {
   collections: Collection[]
 }
 
-export default function Footer({ collections }: FooterProps) {
-  const year = new Date().getFullYear()
-
-  const shopLinks = [
-    ...collections.slice(0, 5).map(c => ({ label: c.title, href: `/collections/${c.handle}` })),
-    { label: 'All Collections', href: '/collections' },
-  ]
+export default function Footer({ collections: _collections }: FooterProps) {
+  const [newsletterOpen, setNewsletterOpen] = useState(false)
 
   return (
-    <footer className="border-t border-stone-200 bg-cream mt-auto">
+    <>
+      <footer className="bg-black text-white">
 
-      <div className="max-w-480 mx-auto px-6 md:px-10 lg:px-16 py-16 md:py-20">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-10 md:gap-8">
+        {/* ── Main link row ────────────────────────────────────────── */}
+        <div className="max-w-screen-2xl mx-auto px-6 md:px-10 h-11 flex items-center justify-between">
 
-          {/* Brand column */}
-          <div className="col-span-2 md:col-span-1">
-            <Link href="/" className="inline-block mb-4">
-              <span className="font-serif text-lg tracking-widest uppercase">
-                MAISON
-              </span>
-            </Link>
-            <p className="font-sans text-xs text-stone-500 leading-relaxed max-w-[180px]">
-              Considered design.<br />Enduring quality.
-            </p>
-          </div>
+          <nav className="flex items-center gap-8">
+            {LEFT_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="font-serif text-[10px] tracking-[0.18em] uppercase text-white/80 hover:text-white transition-colors duration-200"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
 
-          {/* Shop — dynamic from Shopify */}
-          <div>
-            <p className="font-sans text-2xs tracking-widest uppercase text-stone-400 mb-5">
-              Shop
-            </p>
-            <ul className="space-y-3">
-              {shopLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="font-sans text-xs text-stone-600 hover:text-black transition-colors duration-300"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <nav className="flex items-center gap-8">
+            {/* Newsletter — opens modal instead of navigating */}
+            <button
+              onClick={() => setNewsletterOpen(true)}
+              className="font-serif text-[10px] tracking-[0.18em] uppercase text-white/80 hover:text-white transition-colors duration-200"
+            >
+              NEWSLETTER
+            </button>
 
-          {/* Company */}
-          <div>
-            <p className="font-sans text-2xs tracking-widest uppercase text-stone-400 mb-5">
-              Company
-            </p>
-            <ul className="space-y-3">
-              {INFO_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="font-sans text-xs text-stone-600 hover:text-black transition-colors duration-300"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Support */}
-          <div>
-            <p className="font-sans text-2xs tracking-widest uppercase text-stone-400 mb-5">
-              Support
-            </p>
-            <ul className="space-y-3">
-              {SUPPORT_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="font-sans text-xs text-stone-600 hover:text-black transition-colors duration-300"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+            {RIGHT_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="font-serif text-[10px] tracking-[0.18em] uppercase text-white/80 hover:text-white transition-colors duration-200"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
 
         </div>
-      </div>
 
-      <div className="border-t border-stone-200 px-6 md:px-10 lg:px-16 py-5">
-        <div className="max-w-480 mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="font-sans text-2xs text-stone-400 tracking-wide">
-            © {year} MAISON. All rights reserved.
+        {/* ── Bottom attribution row ───────────────────────────────── */}
+        <div className="border-t border-white/10 max-w-screen-2xl mx-auto px-6 md:px-10 h-9 flex items-center justify-between">
+          <p className="font-serif text-[9px] tracking-[0.16em] uppercase text-white/40">
+            © MILIOS STUDIOS LTD.
           </p>
-          <div className="flex items-center gap-6">
-            <Link href="/privacy" className="font-sans text-2xs text-stone-400 hover:text-black transition-colors duration-300">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="font-sans text-2xs text-stone-400 hover:text-black transition-colors duration-300">
-              Terms of Service
-            </Link>
-          </div>
+          <p className="font-serif text-[9px] tracking-[0.16em] uppercase text-white/40">
+            SITE /MKGT
+          </p>
         </div>
-      </div>
 
-    </footer>
+      </footer>
+
+      <NewsletterModal
+        open={newsletterOpen}
+        onClose={() => setNewsletterOpen(false)}
+      />
+    </>
   )
 }

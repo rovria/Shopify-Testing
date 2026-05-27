@@ -1,63 +1,103 @@
-// components/collection/CollectionHeader.tsx
-//
-// Client component — handles the entrance animation for the collection title.
-// Kept separate so the page itself stays a server component.
-
 'use client'
 
+import { useState } from 'react'
+import Image from 'next/image'
 import { motion } from 'framer-motion'
+import { ShopifyImage } from '@/lib/shopify/types'
+import FilterPanel from './FilterPanel'
 
 interface CollectionHeaderProps {
   title: string
   description?: string
   productCount: number
+  image?: ShopifyImage | null
 }
 
 export default function CollectionHeader({
   title,
-  description,
   productCount,
+  image,
 }: CollectionHeaderProps) {
+  const [filterOpen, setFilterOpen] = useState(false)
+
   return (
-    <div className="border-b border-stone-200">
+    <div>
 
-      {/* Title block */}
-      <div className="px-6 md:px-16 pt-16 pb-10 md:pt-20 md:pb-12">
-        <motion.p
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="font-sans text-xs tracking-widest uppercase text-stone-400 mb-5"
-        >
-          Collection
-        </motion.p>
+      {/* ── Filter bar — sticky below the fixed nav ─────────────── */}
+      {/*
+        top-18 = 4.5rem = 72px = var(--header-height)
+        Stays visible as you scroll so users can always close the filter.
+      */}
+      <div className="sticky top-18 z-40 bg-black h-10 flex items-center justify-between px-6 md:px-10">
 
+        {/* Left side — changes based on filter state */}
+        <div className="flex items-center gap-6">
+          {filterOpen ? (
+            <>
+              {/* Active filter indicator */}
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full border border-white/60" />
+                <span className="font-serif text-[10px] tracking-[0.18em] uppercase text-white/60">
+                  FILTER
+                </span>
+              </div>
+
+              {/* Close button */}
+              <button
+                onClick={() => setFilterOpen(false)}
+                className="font-serif text-[10px] tracking-[0.18em] uppercase text-white hover:text-white/60 transition-colors duration-200"
+              >
+                CLOSE ×
+              </button>
+            </>
+          ) : (
+            <button
+              onClick={() => setFilterOpen(true)}
+              className="font-serif text-[10px] tracking-[0.18em] uppercase text-white hover:text-white/60 transition-colors duration-200"
+            >
+              + FILTER
+            </button>
+          )}
+        </div>
+
+        {/* Right side — collection name + count */}
+        <p className="font-serif text-[10px] tracking-[0.18em] uppercase text-white">
+          {title.toUpperCase()} — {productCount}
+        </p>
+
+      </div>
+
+      {/* ── Filter panel — fixed, slides in from left ─────────── */}
+      <FilterPanel
+        open={filterOpen}
+        onClose={() => setFilterOpen(false)}
+        productCount={productCount}
+      />
+
+      {/* ── Hero image ─────────────────────────────────────────── */}
+      {image && (
+        <div className="relative w-full h-[45vh] overflow-hidden">
+          <Image
+            src={image.url}
+            alt={image.altText ?? title}
+            fill
+            sizes="100vw"
+            className="object-cover"
+            priority
+          />
+        </div>
+      )}
+
+      {/* ── Section heading ────────────────────────────────────── */}
+      <div className="px-6 md:px-8 pt-8 pb-2">
         <motion.h1
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.05, ease: [0.19, 1, 0.22, 1] }}
-          className="font-serif text-5xl md:text-6xl lg:text-7xl tracking-tighter"
+          transition={{ duration: 0.55, ease: [0.19, 1, 0.22, 1] as const }}
+          className="font-serif text-4xl md:text-5xl font-bold uppercase tracking-tight text-black leading-none"
         >
           {title}
         </motion.h1>
-
-        {description && (
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="font-sans text-sm text-stone-500 mt-5 max-w-md leading-relaxed"
-          >
-            {description}
-          </motion.p>
-        )}
-      </div>
-
-      {/* Meta bar — product count, future: sort/filter controls go here */}
-      <div className="px-6 md:px-16 py-4 flex items-center justify-between">
-        <p className="font-sans text-xs tracking-widest uppercase text-stone-400">
-          {productCount} {productCount === 1 ? 'Product' : 'Products'}
-        </p>
       </div>
 
     </div>
